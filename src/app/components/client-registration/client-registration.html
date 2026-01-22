@@ -1,0 +1,539 @@
+<div class="container mt-5">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-body text-center bg-primary text-white">
+          <h2 class="mb-0">Client Registration System</h2>
+          <p class="mb-0 mt-2">LEADS Corporation Limited</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alert Messages -->
+  @if (successMessage()) {
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      <strong>Success!</strong> {{ successMessage() }}
+      <button type="button" class="btn-close" (click)="successMessage.set('')"></button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <strong>Error!</strong> {{ errorMessage() }}
+      <button type="button" class="btn-close" (click)="errorMessage.set('')"></button>
+    </div>
+  }
+
+  <!-- Registration Form -->
+  <form #registrationForm="ngForm" (ngSubmit)="submitAll()">
+    
+    <!-- Section 1: Client Information -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-person-fill me-2"></i>Client Information</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="clientName" class="form-label">Client Name <span class="text-danger">*</span></label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="clientName"
+                name="clientName"
+                [(ngModel)]="clientName"
+                required
+                placeholder="Enter client full name"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-person-badge-fill me-2"></i>Personal Details</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="fatherName" class="form-label">Father's Name <span class="text-danger">*</span></label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="fatherName"
+                name="fatherName"
+                [(ngModel)]="clientDetails.fatherName"
+                required
+                placeholder="Enter father's full name"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="motherName" class="form-label">Mother's Name <span class="text-danger">*</span></label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="motherName"
+                name="motherName"
+                [(ngModel)]="clientDetails.motherName"
+                required
+                placeholder="Enter mother's full name"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="dob" class="form-label">Date of Birth <span class="text-danger">*</span></label>
+              <input 
+                type="date" 
+                class="form-control" 
+                id="dob"
+                name="dateOfBirth"
+                [(ngModel)]="clientDetails.dateOfBirth"
+                required
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
+              <select 
+                class="form-select" 
+                id="gender"
+                name="gender"
+                [(ngModel)]="clientDetails.gender"
+                required
+                [disabled]="isSubmitting()">
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="maritalStatus" class="form-label">Marital Status <span class="text-danger">*</span></label>
+              <select 
+                class="form-select" 
+                id="maritalStatus"
+                name="maritalStatus"
+                [(ngModel)]="clientDetails.maritalStatus"
+                required
+                [disabled]="isSubmitting()">
+                <option value="">Select Status</option>
+                <option value="Single">Single</option>
+                <option value="Married">Married</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="spouseName" class="form-label">
+                Spouse Name 
+                @if (isSpouseNameEnabled()) {
+                  <span class="text-danger">*</span>
+                }
+              </label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="spouseName"
+                name="spouseName"
+                [(ngModel)]="clientDetails.spouseName"
+                placeholder="Enter spouse name"
+                [disabled]="!isSpouseNameEnabled() || isSubmitting()"
+                [required]="isSpouseNameEnabled()">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="nid" class="form-label">National ID (NID) <span class="text-danger">*</span></label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="nid"
+                name="nidNumber"
+                [(ngModel)]="clientDetails.nidNumber"
+                required
+                placeholder="Enter NID number"
+                maxlength="17"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Address and Contact Information -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-geo-alt-fill me-2"></i>Address and Contact Information</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-12">
+            <div class="mb-3">
+              <label for="address" class="form-label">Address <span class="text-danger">*</span></label>
+              <textarea 
+                class="form-control" 
+                id="address"
+                name="address"
+                [(ngModel)]="address.address"
+                required
+                rows="2"
+                placeholder="Enter full address"
+                [disabled]="isSubmitting()"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-3">
+            <div class="mb-3">
+              <label for="country" class="form-label">Country <span class="text-danger">*</span></label>
+              <select 
+                class="form-select" 
+                id="id"
+                name="id"
+                required
+                [(ngModel)]="address.countryId"
+                (change)="onCountryChange()"
+                [disabled]="isSubmitting()">
+                <option [ngValue]="null">Select Country</option>
+                @for (country of countries(); track $index) {
+                  <option [ngValue]="country.id">{{ country.name }}</option>
+                }
+                
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="mb-3">
+              <label for="division" class="form-label">Division <span class="text-danger">*</span></label>
+              <select 
+                class="form-select" 
+                id="id"
+                name="id"
+                [(ngModel)]="address.divisionId"
+                (change)="onDivisionChange()"
+                required
+                [disabled]="!address.countryId || isSubmitting()">
+                <option [ngValue]="null">Select Division</option>
+                @for (division of divisions(); track $index) {
+                    <option [ngValue]="division.id">{{ division.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="mb-3">
+              <label for="district" class="form-label">District <span class="text-danger">*</span></label>
+              <select 
+                class="form-select" 
+                id="id"
+                name="id"
+                [(ngModel)]="address.districtId"
+                (change)="onDistrictChange()"
+                required
+                [disabled]="!address.divisionId || isSubmitting()">
+                <option [ngValue]="null">Select District</option>
+                @for (district of districts(); track $index) {
+                    <option [ngValue]="district.id">{{ district.name }}</option>
+                }
+                
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="mb-3">
+              <label for="thana" class="form-label">Thana <span class="text-danger">*</span></label>
+              <select 
+                class="form-select" 
+                id="id"
+                name="id"
+                [(ngModel)]="address.thanaId"
+                required
+                [disabled]="!address.districtId || isSubmitting()">
+                <option [ngValue]="null">Select Thana</option>
+                @for (thana of thanas(); track $index) {
+                    <option [ngValue]="thana.id">{{ thana.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="city" class="form-label">City <span class="text-danger">*</span></label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="city"
+                name="city"
+                [(ngModel)]="address.city"
+                required
+                placeholder="Enter city"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="zipCode" class="form-label">ZIP Code <span class="text-danger">*</span></label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="zipCode"
+                name="zipCode"
+                [(ngModel)]="address.zipCode"
+                required
+                placeholder="Enter ZIP code"
+                maxlength="10"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="addressType" class="form-label">Address Type <span class="text-danger">*</span></label>
+              <select 
+                class="form-select" 
+                id="id"
+                name="id"
+                [(ngModel)]="address.addressTypeId"
+                required
+                [disabled]="isSubmitting()">
+                <option [ngValue]="null">Select Type</option>
+                @for (item of addressTypes(); track $index) {
+                    <option [ngValue]="item.id">{{ item.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="mobileNo" class="form-label">Mobile Number <span class="text-danger">*</span></label>
+              <input 
+                type="tel" 
+                class="form-control" 
+                id="mobileNo"
+                name="mobileNumber"
+                [(ngModel)]="address.mobileNumber"
+                required
+                placeholder="e.g., 01712345678"
+                maxlength="15"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+              <input 
+                type="email" 
+                class="form-control" 
+                id="email"
+                name="email"
+                [(ngModel)]="address.email"
+                required
+                placeholder="example@email.com"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Account Information -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-bank me-2"></i>Account Information</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="officeId" class="form-label">Office/Branch ID <span class="text-danger">*</span></label>
+              <input 
+                type="number" 
+                class="form-control" 
+                id="officeId"
+                name="officeId"
+                [(ngModel)]="account.officeId"
+                required
+                min="1"
+                placeholder="Enter office ID"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="serialNo" class="form-label">Account Serial No <span class="text-danger">*</span></label>
+              <input 
+                type="number" 
+                class="form-control" 
+                id="serialNo"
+                name="clientAccountSerialNo"
+                [(ngModel)]="account.clientAccountSerialNo"
+                required
+                min="1"
+                placeholder="Enter serial number"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="accountNumber" class="form-label">Account Number</label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="accountNumber"
+                name="accountNumber"
+                [(ngModel)]="account.accountNumber"
+                placeholder="Enter account number"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-12">
+            <div class="mb-3">
+              <label for="accountTitle" class="form-label">Account Title <span class="text-danger">*</span></label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="accountTitle"
+                name="accountTitle"
+                [(ngModel)]="account.accountTitle"
+                required
+                placeholder="e.g., John Doe - Savings Account"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="openingDate" class="form-label">Account Opening Date <span class="text-danger">*</span></label>
+              <input 
+                type="date" 
+                class="form-control" 
+                id="openingDate"
+                name="accountOpeningDate"
+                [(ngModel)]="account.accountOpeningDate"
+                required
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="effectiveDate" class="form-label">Account Effective Date <span class="text-danger">*</span></label>
+              <input 
+                type="date" 
+                class="form-control" 
+                id="effectiveDate"
+                name="accountEffectiveDate"
+                [(ngModel)]="account.accountEffectiveDate"
+                required
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="expiryDate" class="form-label">Account Expiry Date <span class="text-danger">*</span></label>
+              <input 
+                type="date" 
+                class="form-control" 
+                id="expiryDate"
+                name="accountExpiryDate"
+                [(ngModel)]="account.accountExpiryDate"
+                required
+                [disabled]="isSubmitting()"
+                >
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="limitAmount" class="form-label">Limit Amount <span class="text-danger">*</span></label>
+              <input 
+                type="number" 
+                class="form-control" 
+                id="limitAmount"
+                name="limitAmount"
+                [(ngModel)]="account.limitAmount"
+                required
+                min="0"
+                step="0.01"
+                placeholder="Enter limit amount"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="entityId" class="form-label">Entity ID</label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="entityId"
+                name="entityId"
+                [(ngModel)]="account.entityId"
+                maxlength="1"
+                placeholder="Optional - Max 1 character"
+                [disabled]="isSubmitting()">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="row mb-5">
+      <div class="col-12">
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+          <button 
+            type="button" 
+            class="btn btn-secondary btn-lg me-md-2"
+            (click)="resetForm()"
+            [disabled]="isSubmitting()">
+            <i class="bi bi-arrow-counterclockwise me-2"></i>Reset Form
+          </button>
+          <button 
+            type="submit" 
+            class="btn btn-primary btn-lg"
+            [disabled]="isSubmitting() || !registrationForm.form.valid">
+            @if (isSubmitting()) {
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              Submitting...
+            } @else {
+              <i class="bi bi-check-circle me-2"></i>Submit Registration
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</div>
